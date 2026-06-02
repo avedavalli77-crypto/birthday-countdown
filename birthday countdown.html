@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width,initial-scale=1">
+	<title>Birthday Countdown Checker</title>
+	<style>
+		:root{--bg:#0f172a;--card:#0b1220;--accent:#ff6b6b;--accent2:#4ade80}
+		body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;background:linear-gradient(135deg,var(--bg),#061022);color:#e6eef8;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+		.card{background:linear-gradient(180deg,var(--card),#071428);border-radius:14px;padding:28px;width:100%;max-width:720px;box-shadow:0 10px 30px rgba(2,6,23,.6);}
+		h1{margin:0 0 8px;font-size:24px;color:var(--accent)}
+		p.lead{margin:0 0 20px;color:#bcd6ff}
+		.controls{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+		input,button,select{padding:10px 12px;border-radius:8px;border:0;outline:none;font-size:15px}
+		input[type=date]{background:#0f2233;color:#e6eef8}
+		.btn{background:linear-gradient(90deg,var(--accent),#ff9a9a);color:#071428;font-weight:600;cursor:pointer}
+		.btn:active{transform:translateY(1px)}
+		.result{background:linear-gradient(90deg,#07172444,#07172422);padding:14px;border-radius:10px;color:#dbeafe}
+		.message{font-size:18px;margin:6px 0 0}
+		.review{white-space:pre-wrap;margin-top:10px;background:#021021;border-radius:8px;padding:10px;color:#bfe9c7}
+		footer{margin-top:14px;font-size:12px;color:#98a8c7}
+		@media(max-width:420px){.controls{flex-direction:column}}
+	</style>
+</head>
+<body>
+	<div class="card">
+		<h1>Birthday Countdown Checker</h1>
+		<p class="lead">Enter your name and birthday date, then press Check to see how many days remain and a fun countdown review.</p>
+
+		<div class="controls">
+			<input id="name" type="text" placeholder="Your name" />
+			<input id="bday" type="date" aria-label="birthday" />
+			<button id="check" class="btn">Check</button>
+		</div>
+
+		<div class="result" id="result" aria-live="polite">
+			<div id="summary">No birthday checked yet.</div>
+			<div class="message" id="message"></div>
+			<div class="review" id="review"></div>
+		</div>
+
+		<footer>Fun, colourful practice of dates, conditions and loops.</footer>
+	</div>
+
+	<script>
+		// GitHub Copilot
+		const nameInput = document.getElementById('name');
+		const bdayInput = document.getElementById('bday');
+		const btn = document.getElementById('check');
+		const summary = document.getElementById('summary');
+		const message = document.getElementById('message');
+		const review = document.getElementById('review');
+
+		function daysUntil(birthDate){
+			const today = new Date();
+			const year = today.getFullYear();
+			const next = new Date(birthDate);
+			next.setFullYear(year);
+			// if birthday already passed this year, use next year
+			if (next < new Date(today.getFullYear(), today.getMonth(), today.getDate())){
+				next.setFullYear(year + 1);
+			}
+			// calculate difference in days (rounding up)
+			const msPerDay = 24*60*60*1000;
+			const diff = Math.ceil((next - new Date(today.getFullYear(), today.getMonth(), today.getDate()))/msPerDay);
+			return diff;
+		}
+
+		function buildMessage(name, days){
+			if (days === 0) return `Happy Birthday, ${name || 'friend'}! 🎉`;
+			if (days === 1) return `It's tomorrow! Get ready, ${name || 'friend'}! 🥳`;
+			if (days <= 7) return `Only ${days} days left — nearly here! 🎈`;
+			if (days <= 30) return `${days} days to go. Time to plan something fun.`;
+			return `${days} days left. Plenty of time to prepare a great celebration.`;
+		}
+
+		function buildReview(days){
+			// simple loop: show last 7 checkpoints back from today or full countdown if short
+			if (days === 0) return 'Today is the day — enjoy!';
+			let lines = [];
+			const maxLines = Math.min(days, 7);
+			for(let i = days; i > days - maxLines; i--){
+				lines.push(i + (i===1 ? ' day left' : ' days left'));
+			}
+			if (days > 7) lines.push('...and more days until the birthday.');
+			return lines.join('\n');
+		}
+
+		btn.addEventListener('click', ()=>{
+			const name = nameInput.value.trim();
+			const bval = bdayInput.value;
+			if (!bval){
+				summary.textContent = 'Please choose your birthday date.';
+				message.textContent = '';
+				review.textContent = '';
+				return;
+			}
+			const parts = bval.split('-'); // yyyy-mm-dd
+			const m = parseInt(parts[1],10)-1;
+			const d = parseInt(parts[2],10);
+			const birthDate = new Date(2000, m, d); // year doesn't matter for month/day
+			const days = daysUntil(birthDate);
+			summary.textContent = (days === 0) ? `Happy Birthday, ${name || 'friend'}!` : `${days} day${days===1?'':'s'} until ${name || 'your'} birthday.`;
+			message.textContent = buildMessage(name, days);
+			review.textContent = buildReview(days);
+		});
+	</script>
+</body>
+</html>
